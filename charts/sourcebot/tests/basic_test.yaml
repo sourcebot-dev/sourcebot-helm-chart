@@ -130,7 +130,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: DATABASE_HOST
-            value: RELEASE-NAME-sourcebot-postgresql:5432
+            value: RELEASE-NAME-postgresql:5432
         template: deployment.yaml
       - notContains:
           path: spec.template.spec.containers[0].env

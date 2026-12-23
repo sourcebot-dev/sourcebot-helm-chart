@@ -85,7 +85,7 @@ Return PostgreSQL hostname
 {{- if .Values.postgresql.host }}
 {{- .Values.postgresql.host }}
 {{- else if .Values.postgresql.deploy }}
-{{- printf "%s-postgresql" (include "sourcebot.fullname" .) -}}
+{{- include "postgresql.v1.primary.fullname" .Subcharts.postgresql -}}
 {{- end }}
 {{- end }}
 
@@ -108,7 +108,7 @@ Return Redis hostname
 {{- if .Values.redis.host }}
 {{- .Values.redis.host }}
 {{- else if .Values.redis.deploy }}
-{{- printf "%s-redis-primary" (include "sourcebot.fullname" .) -}}
+{{- printf "%s-primary" (include "common.names.fullname" .Subcharts.redis) -}}
 {{- end }}
 {{- end }}
 

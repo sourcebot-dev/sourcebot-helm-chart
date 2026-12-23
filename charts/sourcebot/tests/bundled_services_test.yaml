@@ -1,0 +1,138 @@
+suite: test connection hosts for the bundled PostgreSQL and Redis
+templates:
+  - deployment.yaml
+  - config.yaml
+  - charts/postgresql/templates/primary/svc.yaml
+  - charts/redis/templates/primary/service.yaml
+tests:
+  - it: should point at the bundled services when the release name contains the chart name
+    release:
+      name: sourcebot
+    values:
+      - ../values.lint.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: sourcebot-postgresql
+        template: charts/postgresql/templates/primary/svc.yaml
+      - equal:
+          path: metadata.name
+          value: sourcebot-redis-primary
+        template: charts/redis/templates/primary/service.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DATABASE_HOST
+            value: sourcebot-postgresql:5432
+        template: deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REDIS_URL
+            value: redis://default:lintPassword@sourcebot-redis-primary:6379/0
+        template: deployment.yaml
+
+  - it: should point at the bundled services when the release name does not contain the chart name
+    release:
+      name: codesearch
+    values:
+      - ../values.lint.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: codesearch-postgresql
+        template: charts/postgresql/templates/primary/svc.yaml
+      - equal:
+          path: metadata.name
+          value: codesearch-redis-primary
+        template: charts/redis/templates/primary/service.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DATABASE_HOST
+            value: codesearch-postgresql:5432
+        template: deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REDIS_URL
+            value: redis://default:lintPassword@codesearch-redis-primary:6379/0
+        template: deployment.yaml
+
+  - it: should point at the bundled services when fullnameOverride is set
+    release:
+      name: sourcebot
+    values:
+      - ../values.lint.yaml
+    set:
+      fullnameOverride: sb
+    asserts:
+      - equal:
+          path: metadata.name
+          value: sourcebot-postgresql
+        template: charts/postgresql/templates/primary/svc.yaml
+      - equal:
+          path: metadata.name
+          value: sourcebot-redis-primary
+        template: charts/redis/templates/primary/service.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DATABASE_HOST
+            value: sourcebot-postgresql:5432
+        template: deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REDIS_URL
+            value: redis://default:lintPassword@sourcebot-redis-primary:6379/0
+        template: deployment.yaml
+
+  - it: should point at the bundled services when the subchart names are overridden
+    release:
+      name: codesearch
+    values:
+      - ../values.lint.yaml
+    set:
+      postgresql.fullnameOverride: db
+      redis.fullnameOverride: cache
+    asserts:
+      - equal:
+          path: metadata.name
+          value: db
+        template: charts/postgresql/templates/primary/svc.yaml
+      - equal:
+          path: metadata.name
+          value: cache-primary
+        template: charts/redis/templates/primary/service.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DATABASE_HOST
+            value: db:5432
+        template: deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REDIS_URL
+            value: redis://default:lintPassword@cache-primary:6379/0
+        template: deployment.yaml
+
+  - it: should point at the primary PostgreSQL service with the replication architecture
+    release:
+      name: sourcebot
+    values:
+      - ../values.lint.yaml
+    set:
+      postgresql.architecture: replication
+    asserts:
+      - equal:
+          path: metadata.name
+          value: sourcebot-postgresql-primary
+        template: charts/postgresql/templates/primary/svc.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DATABASE_HOST
+            value: sourcebot-postgresql-primary:5432
+        template: deployment.yaml
