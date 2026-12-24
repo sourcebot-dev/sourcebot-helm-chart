@@ -121,7 +121,7 @@ are not a usable URL. Returns an empty string when no host can be determined.
 {{- define "sourcebot.authUrl" -}}
 {{- if and .Values.sourcebot.ingress.enabled (gt (len .Values.sourcebot.ingress.hosts) 0) -}}
 {{- printf "https://%s" (index .Values.sourcebot.ingress.hosts 0).host -}}
-{{- else if .Values.sourcebot.httpRoute.enabled -}}
+{{- else if (.Values.sourcebot.httpRoute).enabled -}}
 {{- $hostnames := list -}}
 {{- range .Values.sourcebot.httpRoute.hostnames -}}
 {{- if not (hasPrefix "*" .) -}}

@@ -212,3 +212,21 @@ tests:
           content:
             name: AUTH_URL
         template: deployment.yaml
+
+  # `helm upgrade --reuse-values` keeps the old release's defaults, so values from
+  # before httpRoute existed have no `sourcebot.httpRoute` key at all.
+  - it: should render without an HTTPRoute when the httpRoute values are missing
+    values:
+      - ../values.lint.yaml
+    set:
+      sourcebot.httpRoute: null
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: httproute.yaml
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUTH_URL
+          any: true
+        template: deployment.yaml
