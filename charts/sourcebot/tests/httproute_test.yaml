@@ -171,6 +171,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: AUTH_URL
+          any: true
         template: deployment.yaml
 
   - it: should prefer the ingress host for AUTH_URL when both are enabled
@@ -211,6 +212,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: AUTH_URL
+          any: true
         template: deployment.yaml
 
   # `helm upgrade --reuse-values` keeps the old release's defaults, so values from
