@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `DATABASE_HOST` and `REDIS_URL` now point at the Services the bundled PostgreSQL and Redis subcharts create. They named Services that did not exist when the release name did not contain `sourcebot`, or when `fullnameOverride` or `nameOverride` was set. [#165](https://github.com/sourcebot-dev/sourcebot-helm-chart/pull/165)
+
 ## [0.1.125] - 2026-12-23
 
 ### Changed
